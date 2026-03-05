@@ -1,6 +1,6 @@
 use std::{
     fs::File,
-    io::{BufReader, Read},
+    io::{BufReader, BufWriter, Read, Write, stdout},
     path::PathBuf,
 };
 
@@ -20,13 +20,10 @@ fn main() {
         }
     };
 
-    // About 16MB, while testing with test.txt it seems to be faster than 8/32MB
-    // Benchmarking needed
-    let capacity: usize = 1024 * 128;
-    let mut reader: BufReader<File> = BufReader::with_capacity(capacity, file);
-    let mut buf: String = String::new();
+    let mut reader: BufReader<File> = BufReader::new(file);
+    let mut buf: Vec<u8> = Vec::new();
     if let Err(err) = reader
-        .read_to_string(&mut buf)
+        .read_to_end(&mut buf)
         .context("Failing to parse file data into string")
     {
         println!(
@@ -35,5 +32,7 @@ fn main() {
         );
         return;
     };
-    println!("{}", buf);
+
+    let mut writer = BufWriter::new(stdout());
+    let _ = writer.write_all(&buf);
 }
