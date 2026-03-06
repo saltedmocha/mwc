@@ -1,7 +1,8 @@
 use std::{
     fs::File,
-    io::{BufReader, BufWriter, Read, Write, stdout},
+    io::{BufReader, Read},
     path::PathBuf,
+    time::Instant,
 };
 
 use anyhow::Context;
@@ -20,8 +21,12 @@ fn main() {
         }
     };
 
+    // About 16MB, while testing with test.txt it seems to be faster than 8/32MB
+    // TODO: Benchmarking different sizes of buffer
+    let start_read = Instant::now();
+    let capacity: usize = 1024 * 256;
     let mut reader: BufReader<File> = BufReader::new(file);
-    let mut buf: Vec<u8> = Vec::new();
+    let mut buf: Vec<u8> = Vec::with_capacity(capacity);
     if let Err(err) = reader
         .read_to_end(&mut buf)
         .context("Failing to parse file data into string")
@@ -32,7 +37,6 @@ fn main() {
         );
         return;
     };
-
-    let mut writer = BufWriter::new(stdout());
-    let _ = writer.write_all(&buf);
+    let end_read = start_read.elapsed();
+    println!("Read time: {:?}", end_read);
 }
