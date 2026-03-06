@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::{fmt::Display, path::PathBuf};
 
 pub struct CountInfo {
     pub bytes: Option<u32>,
@@ -83,6 +83,60 @@ impl WordCount {
         {
             self.wc.words = Some(count.saturating_add(1));
         }
+    }
+}
+
+impl Display for WordCount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let byte_string: String = {
+            if self.wc.bytes.is_some()
+                && let Some(byte_count) = self.wc.bytes
+            {
+                format!("\t{}\t", byte_count)
+            } else {
+                String::new()
+            }
+        };
+
+        let char_string: String = {
+            if self.wc.chars.is_some()
+                && let Some(char_count) = self.wc.chars
+            {
+                format!("\t{}\t", char_count)
+            } else {
+                String::new()
+            }
+        };
+
+        let line_string: String = {
+            if self.wc.lines.is_some()
+                && let Some(line_count) = self.wc.lines
+            {
+                format!("\t{}\t", line_count)
+            } else {
+                String::new()
+            }
+        };
+
+        let word_string: String = {
+            if self.wc.words.is_some()
+                && let Some(word_count) = self.wc.words
+            {
+                format!("\t{}\t", word_count)
+            } else {
+                String::new()
+            }
+        };
+
+        write!(
+            f,
+            "{}{}{}{}{}",
+            byte_string,
+            char_string,
+            line_string,
+            word_string,
+            self.filepath.display()
+        )
     }
 }
 
